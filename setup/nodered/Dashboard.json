@@ -1,0 +1,439 @@
+[
+    {
+        "id": "299b1b6e341ab2a4",
+        "type": "tab",
+        "label": "Nodered Dashboard",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c4def0c1fb21bdb5",
+        "type": "mqtt in",
+        "z": "299b1b6e341ab2a4",
+        "name": "",
+        "topic": "/energy",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "f16e18940dbbe858",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 490,
+        "y": 440,
+        "wires": [
+            [
+                "656a4c57e00c0f55"
+            ]
+        ]
+    },
+    {
+        "id": "656a4c57e00c0f55",
+        "type": "function",
+        "z": "299b1b6e341ab2a4",
+        "name": "Parse Energy Data",
+        "func": "const p = msg.payload;\nmsg.payload = {\n    voltage: Number(p.V),\n    current: Number(p.I),\n    power: Number(p.P),\n    power_factor: Number(p.pf),\n    kva: Number(p.KVA),\n    energy: Number(p.Energy)\n};\nmsg.tags = { device_id: String(p.dID) };\nmsg.timestamp = Number(p.timestamp) * 1000;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 730,
+        "y": 440,
+        "wires": [
+            [
+                "c7e92dc944eb4bee"
+            ]
+        ]
+    },
+    {
+        "id": "c7e92dc944eb4bee",
+        "type": "function",
+        "z": "299b1b6e341ab2a4",
+        "name": "Split to Widgets",
+        "func": "const d = msg.payload;\nnode.send([\n    { payload: d.voltage },\n    { payload: d.current },\n    { payload: d.power },\n    { payload: d.power_factor },\n    { payload: d.kva },\n    { payload: d.energy },\n    { payload: [{ x: msg.timestamp, y: d.power }], series: ['Power (W)'], topic: 'Power (W)' }\n]);",
+        "outputs": 7,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 440,
+        "wires": [
+            [
+                "4e17583af6e40f72"
+            ],
+            [
+                "119bb58ea932b3ba"
+            ],
+            [
+                "ce9a5ea447b43aef"
+            ],
+            [
+                "4274bb4ba01d4d5a"
+            ],
+            [
+                "9fb697994385a1bb"
+            ],
+            [
+                "1ccaeb4919c9f3fc"
+            ],
+            [
+                "44ad63bcbc20917d"
+            ]
+        ]
+    },
+    {
+        "id": "4e17583af6e40f72",
+        "type": "ui-gauge",
+        "z": "299b1b6e341ab2a4",
+        "name": "Voltage",
+        "group": "4156df09a37aa3c1",
+        "width": 3,
+        "height": 4,
+        "gtype": "gauge-half",
+        "units": "V",
+        "icon": "mdi-lightning-bolt",
+        "segments": [
+            {
+                "color": "#5cd65c",
+                "from": "0"
+            },
+            {
+                "color": "#ffc800",
+                "from": "220"
+            },
+            {
+                "color": "#ea5353",
+                "from": "260"
+            }
+        ],
+        "min": "0",
+        "max": "300",
+        "sizeThickness": 20,
+        "sizeGap": 4,
+        "x": 1260,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "119bb58ea932b3ba",
+        "type": "ui-gauge",
+        "z": "299b1b6e341ab2a4",
+        "name": "Current",
+        "group": "4156df09a37aa3c1",
+        "width": 3,
+        "height": 4,
+        "gtype": "gauge-half",
+        "units": "A",
+        "icon": "mdi-current-ac",
+        "segments": [
+            {
+                "color": "#5cd65c",
+                "from": "0"
+            },
+            {
+                "color": "#ffc800",
+                "from": "60"
+            },
+            {
+                "color": "#ea5353",
+                "from": "85"
+            }
+        ],
+        "min": "0",
+        "max": "100",
+        "sizeThickness": 20,
+        "sizeGap": 4,
+        "x": 1260,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ce9a5ea447b43aef",
+        "type": "ui-gauge",
+        "z": "299b1b6e341ab2a4",
+        "name": "Power",
+        "group": "4156df09a37aa3c1",
+        "width": 3,
+        "height": 4,
+        "gtype": "gauge-half",
+        "units": "W",
+        "icon": "mdi-flash",
+        "segments": [
+            {
+                "color": "#5cd65c",
+                "from": "0"
+            },
+            {
+                "color": "#ffc800",
+                "from": "12000"
+            },
+            {
+                "color": "#ea5353",
+                "from": "16000"
+            }
+        ],
+        "min": "0",
+        "max": "20000",
+        "sizeThickness": 20,
+        "sizeGap": 4,
+        "x": 1260,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4274bb4ba01d4d5a",
+        "type": "ui-gauge",
+        "z": "299b1b6e341ab2a4",
+        "name": "Power Factor",
+        "group": "4156df09a37aa3c1",
+        "width": 3,
+        "height": 4,
+        "gtype": "gauge-half",
+        "units": "pf",
+        "icon": "mdi-sine-wave",
+        "segments": [
+            {
+                "color": "#ea5353",
+                "from": "0"
+            },
+            {
+                "color": "#ffc800",
+                "from": "0.7"
+            },
+            {
+                "color": "#5cd65c",
+                "from": "0.9"
+            }
+        ],
+        "min": "0",
+        "max": "1",
+        "sizeThickness": 20,
+        "sizeGap": 4,
+        "x": 1260,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9fb697994385a1bb",
+        "type": "ui-text",
+        "z": "299b1b6e341ab2a4",
+        "group": "8118b0127e35908b",
+        "width": 6,
+        "height": 2,
+        "name": "KVA",
+        "label": "Apparent Power",
+        "format": "{{msg.payload}} KVA",
+        "style": false,
+        "x": 1260,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "1ccaeb4919c9f3fc",
+        "type": "ui-text",
+        "z": "299b1b6e341ab2a4",
+        "group": "8118b0127e35908b",
+        "width": 6,
+        "height": 2,
+        "name": "Energy",
+        "label": "Total Energy",
+        "format": "{{msg.payload}} kWh",
+        "style": false,
+        "x": 1260,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "44ad63bcbc20917d",
+        "type": "ui-chart",
+        "z": "299b1b6e341ab2a4",
+        "group": "f77bb62f52137428",
+        "name": "Power Trend",
+        "label": "Active Power Over Time",
+        "order": "",
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "payload[0].x",
+        "xAxisPropertyType": "msg",
+        "xAxisType": "time",
+        "xAxisFormat": "HH:mm:ss",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload[0].y",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": "",
+        "stackSeries": false,
+        "pointRadius": "",
+        "showLegend": true,
+        "removeOlder": "5",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "200",
+        "colors": [
+            "#1565c0",
+            "#ea5353",
+            "#5cd65c",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 12,
+        "height": 6,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1260,
+        "y": 640,
+        "wires": [
+            [
+                "0636a8651e6c9f8c"
+            ]
+        ]
+    },
+    {
+        "id": "0636a8651e6c9f8c",
+        "type": "debug",
+        "z": "299b1b6e341ab2a4",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1430,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "f16e18940dbbe858",
+        "type": "mqtt-broker",
+        "name": "Energy Meter MQTT",
+        "broker": "mosquitto",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "4156df09a37aa3c1",
+        "type": "ui-group",
+        "name": "Live Readings",
+        "page": "a7386b64e1e49c7c",
+        "width": "12",
+        "height": "1",
+        "order": 1
+    },
+    {
+        "id": "8118b0127e35908b",
+        "type": "ui-group",
+        "name": "Energy Totals",
+        "page": "a7386b64e1e49c7c",
+        "width": "12",
+        "height": "1",
+        "order": 2
+    },
+    {
+        "id": "f77bb62f52137428",
+        "type": "ui-group",
+        "name": "Power Trend",
+        "page": "a7386b64e1e49c7c",
+        "width": "12",
+        "height": "1",
+        "order": 3
+    },
+    {
+        "id": "a7386b64e1e49c7c",
+        "type": "ui-page",
+        "name": "Energy Monitor",
+        "ui": "c799bc772fbcdfb4",
+        "path": "/energy",
+        "icon": "mdi-lightning-bolt",
+        "layout": "grid",
+        "theme": "287851d16594b2a7",
+        "order": 1
+    },
+    {
+        "id": "c799bc772fbcdfb4",
+        "type": "ui-base",
+        "name": "Energy Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [],
+        "showPathInSidebar": false
+    },
+    {
+        "id": "287851d16594b2a7",
+        "type": "ui-theme",
+        "name": "Energy Theme",
+        "colors": {
+            "surface": "#1c1c2e",
+            "primary": "#1565C0",
+            "bgPage": "#12121f",
+            "groupBg": "#1e1e3a",
+            "groupOutline": "#2a2a4a"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "8px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "a2716e11fc0b490e",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.30.2"
+        }
+    }
+]
