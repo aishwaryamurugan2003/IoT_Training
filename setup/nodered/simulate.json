@@ -7,45 +7,20 @@
         "info": "Simulates energy meter packets for Machine_1, Machine_2, Machine_3 independently",
         "env": []
     },
-
-    {
-        "id": "mqtt_broker_main",
-        "type": "mqtt-broker",
-        "name": "Energy Meter MQTT",
-        "broker": "mosquitto",
-        "port": 1883,
-        "clientid": "",
-        "autoConnect": true,
-        "usetls": false,
-        "protocolVersion": 4,
-        "keepalive": 60,
-        "cleansession": true,
-        "autoUnsubscribe": true,
-        "birthTopic": "",
-        "birthQos": "0",
-        "birthRetain": "false",
-        "birthPayload": "",
-        "birthMsg": {},
-        "closeTopic": "",
-        "closeQos": "0",
-        "closeRetain": "false",
-        "closePayload": "",
-        "closeMsg": {},
-        "willTopic": "",
-        "willQos": "0",
-        "willRetain": "false",
-        "willPayload": "",
-        "willMsg": {},
-        "userProps": "",
-        "sessionExpiry": ""
-    },
-
     {
         "id": "inject_machine1",
         "type": "inject",
         "z": "tab_simulate_multi",
         "name": "Trigger Machine_1",
-        "props": [{ "p": "payload" }, { "p": "topic", "vt": "str" }],
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
         "repeat": "2",
         "crontab": "",
         "once": true,
@@ -55,7 +30,11 @@
         "payloadType": "json",
         "x": 130,
         "y": 100,
-        "wires": [["fn_machine1"]]
+        "wires": [
+            [
+                "fn_machine1"
+            ]
+        ]
     },
     {
         "id": "fn_machine1",
@@ -71,83 +50,19 @@
         "libs": [],
         "x": 360,
         "y": 100,
-        "wires": [["mqtt_out_main", "debug_machine1"]]
+        "wires": [
+            [
+                "mqtt_out_main",
+                "debug_machine1"
+            ]
+        ]
     },
-
-    {
-        "id": "inject_machine2",
-        "type": "inject",
-        "z": "tab_simulate_multi",
-        "name": "Trigger Machine_2",
-        "props": [{ "p": "payload" }, { "p": "topic", "vt": "str" }],
-        "repeat": "2",
-        "crontab": "",
-        "once": true,
-        "onceDelay": 0.7,
-        "topic": "",
-        "payload": "{\"machine\":\"Machine_2\"}",
-        "payloadType": "json",
-        "x": 130,
-        "y": 200,
-        "wires": [["fn_machine2"]]
-    },
-    {
-        "id": "fn_machine2",
-        "type": "function",
-        "z": "tab_simulate_multi",
-        "name": "Simulate Machine_2",
-        "func": "const MACHINE_ID = \"Machine_2\";\nconst STATE_KEY = \"energy_state_\" + MACHINE_ID;\n\nlet state = flow.get(STATE_KEY) || {\n    voltage: 228.5,\n    current: 18.7,\n    pf: 0.91,\n    energy: 32100.0\n};\n\nfunction clamp(val, min, max) {\n    return Math.min(Math.max(val, min), max);\n}\nfunction vary(value, delta) {\n    return value + (Math.random() * 2 - 1) * delta;\n}\n\nstate.voltage = clamp(vary(state.voltage, 1.2), 210, 250);\nstate.current = clamp(vary(state.current, 0.5), 12.0, 30.0);\nstate.pf      = clamp(vary(state.pf, 0.008), 0.80, 1.0);\n\nlet power = parseFloat((state.voltage * state.current * state.pf).toFixed(2));\nlet kva   = parseFloat((state.voltage * state.current).toFixed(2));\n\nstate.energy += (power / 1000) * (2 / 3600);\n\nflow.set(STATE_KEY, state);\n\nmsg.payload = {\n    dID:       MACHINE_ID,\n    timestamp: Math.floor(Date.now() / 1000),\n    V:         parseFloat(state.voltage.toFixed(2)),\n    I:         parseFloat(state.current.toFixed(2)),\n    P:         power,\n    pf:        parseFloat(state.pf.toFixed(3)),\n    KVA:       kva,\n    Energy:    parseFloat(state.energy.toFixed(3))\n};\n\nreturn msg;",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 360,
-        "y": 200,
-        "wires": [["mqtt_out_main", "debug_machine2"]]
-    },
-
-    {
-        "id": "inject_machine3",
-        "type": "inject",
-        "z": "tab_simulate_multi",
-        "name": "Trigger Machine_3",
-        "props": [{ "p": "payload" }, { "p": "topic", "vt": "str" }],
-        "repeat": "2",
-        "crontab": "",
-        "once": true,
-        "onceDelay": 1.4,
-        "topic": "",
-        "payload": "{\"machine\":\"Machine_3\"}",
-        "payloadType": "json",
-        "x": 130,
-        "y": 300,
-        "wires": [["fn_machine3"]]
-    },
-    {
-        "id": "fn_machine3",
-        "type": "function",
-        "z": "tab_simulate_multi",
-        "name": "Simulate Machine_3",
-        "func": "const MACHINE_ID = \"Machine_3\";\nconst STATE_KEY = \"energy_state_\" + MACHINE_ID;\n\nlet state = flow.get(STATE_KEY) || {\n    voltage: 242.0,\n    current: 6.8,\n    pf: 0.94,\n    energy: 5800.0\n};\n\nfunction clamp(val, min, max) {\n    return Math.min(Math.max(val, min), max);\n}\nfunction vary(value, delta) {\n    return value + (Math.random() * 2 - 1) * delta;\n}\n\nstate.voltage = clamp(vary(state.voltage, 0.6), 210, 250);\nstate.current = clamp(vary(state.current, 0.2), 3.0, 12.0);\nstate.pf      = clamp(vary(state.pf, 0.006), 0.82, 1.0);\n\nlet power = parseFloat((state.voltage * state.current * state.pf).toFixed(2));\nlet kva   = parseFloat((state.voltage * state.current).toFixed(2));\n\nstate.energy += (power / 1000) * (2 / 3600);\n\nflow.set(STATE_KEY, state);\n\nmsg.payload = {\n    dID:       MACHINE_ID,\n    timestamp: Math.floor(Date.now() / 1000),\n    V:         parseFloat(state.voltage.toFixed(2)),\n    I:         parseFloat(state.current.toFixed(2)),\n    P:         power,\n    pf:        parseFloat(state.pf.toFixed(3)),\n    KVA:       kva,\n    Energy:    parseFloat(state.energy.toFixed(3))\n};\n\nreturn msg;",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 360,
-        "y": 300,
-        "wires": [["mqtt_out_main", "debug_machine3"]]
-    },
-
     {
         "id": "mqtt_out_main",
         "type": "mqtt out",
         "z": "tab_simulate_multi",
         "name": "Publish /energy",
-        "topic": "/energy",
+        "topic": "energy/Machine_1",
         "qos": "0",
         "retain": "",
         "respTopic": "",
@@ -155,12 +70,11 @@
         "userProps": "",
         "correl": "",
         "expiry": "",
-        "broker": "mqtt_broker_main",
+        "broker": "c0b790216f9d6e49",
         "x": 620,
         "y": 200,
         "wires": []
     },
-
     {
         "id": "debug_machine1",
         "type": "debug",
@@ -208,5 +122,120 @@
         "x": 620,
         "y": 380,
         "wires": []
+    },
+    {
+        "id": "8e487dd84243486c",
+        "type": "inject",
+        "z": "tab_simulate_multi",
+        "name": "Trigger Machine_1",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "2",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"machine\":\"Machine_2\"}",
+        "payloadType": "json",
+        "x": 120,
+        "y": 480,
+        "wires": [
+            [
+                "c7a7bd47a49128d9"
+            ]
+        ]
+    },
+    {
+        "id": "c7a7bd47a49128d9",
+        "type": "function",
+        "z": "tab_simulate_multi",
+        "name": "Simulate Machine_1",
+        "func": "const MACHINE_ID = \"Machine_2\";\nconst STATE_KEY = \"energy_state_\" + MACHINE_ID;\n\nlet state = flow.get(STATE_KEY) || {\n    voltage: 235.2,\n    current: 12.4,\n    pf: 0.98,\n    energy: 14500.5\n};\n\nfunction clamp(val, min, max) {\n    return Math.min(Math.max(val, min), max);\n}\nfunction vary(value, delta) {\n    return value + (Math.random() * 2 - 1) * delta;\n}\n\nstate.voltage = clamp(vary(state.voltage, 0.8), 210, 250);\nstate.current = clamp(vary(state.current, 0.3), 8.0, 20.0);\nstate.pf      = clamp(vary(state.pf, 0.005), 0.85, 1.0);\n\nlet power = parseFloat((state.voltage * state.current * state.pf).toFixed(2));\nlet kva   = parseFloat((state.voltage * state.current).toFixed(2));\n\n// Energy is cumulative (kWh accumulation based on 2-second interval)\nstate.energy += (power / 1000) * (2 / 3600);\n\nflow.set(STATE_KEY, state);\n\nmsg.payload = {\n    dID:       MACHINE_ID,\n    timestamp: Math.floor(Date.now() / 1000),\n    V:         parseFloat(state.voltage.toFixed(2)),\n    I:         parseFloat(state.current.toFixed(2)),\n    P:         power,\n    pf:        parseFloat(state.pf.toFixed(3)),\n    KVA:       kva,\n    Energy:    parseFloat(state.energy.toFixed(3))\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 480,
+        "wires": [
+            [
+                "06c43d0659b0532a",
+                "a208c62a39153dd5"
+            ]
+        ]
+    },
+    {
+        "id": "06c43d0659b0532a",
+        "type": "mqtt out",
+        "z": "tab_simulate_multi",
+        "name": "Publish /energy",
+        "topic": "energy/Machine_2",
+        "qos": "0",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c0b790216f9d6e49",
+        "x": 610,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "a208c62a39153dd5",
+        "type": "debug",
+        "z": "tab_simulate_multi",
+        "name": "Debug Machine_1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "statusVal": "payload.P",
+        "statusType": "auto",
+        "x": 610,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "c0b790216f9d6e49",
+        "type": "mqtt-broker",
+        "name": "Cloud MQTT",
+        "broker": "mosquitto",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
     }
 ]
