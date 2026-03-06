@@ -1,37 +1,37 @@
 [
     {
-        "id": "f6f2187d.f17ca8",
+        "id": "1ac557f643ad7cb6",
         "type": "tab",
         "label": "General Flow",
         "disabled": false,
         "info": ""
     },
     {
-        "id": "a3dfc15ebb9dc37f",
+        "id": "656ed46873bb4a92",
         "type": "mqtt in",
-        "z": "f6f2187d.f17ca8",
+        "z": "1ac557f643ad7cb6",
         "name": "",
-        "topic": "/energy",
+        "topic": "energy/+",
         "qos": "2",
         "datatype": "auto-detect",
-        "broker": "f16e18940dbbe858",
+        "broker": "c0b790216f9d6e49",
         "nl": false,
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 450,
+        "x": 460,
         "y": 400,
         "wires": [
             [
-                "c4ceba9b19826093",
-                "176a0155bbf6a92b"
+                "c6cfc9ee3e622ff1",
+                "3fd908057b74e8eb"
             ]
         ]
     },
     {
-        "id": "c4ceba9b19826093",
+        "id": "c6cfc9ee3e622ff1",
         "type": "function",
-        "z": "f6f2187d.f17ca8",
+        "z": "1ac557f643ad7cb6",
         "name": "Influxdb payload transform",
         "func": "const p = msg.payload;\n\nmsg.payload = [\n    {\n        voltage: Number(p.V),\n        current: Number(p.I),\n        power: Number(p.P),\n        power_factor: Number(p.pf),\n        kva: Number(p.KVA),\n        energy: Number(p.Energy)\n    },\n    {\n        device_id: String(p.dID)\n    }\n];\n\nmsg.timestamp = Number(p.timestamp) * 1000;\n\nreturn msg;",
         "outputs": 1,
@@ -44,14 +44,31 @@
         "y": 400,
         "wires": [
             [
-                "6c81a34c5d7a3795"
+                "c762b996f2843b3e"
             ]
         ]
     },
     {
-        "id": "6c81a34c5d7a3795",
+        "id": "3fd908057b74e8eb",
+        "type": "debug",
+        "z": "1ac557f643ad7cb6",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 740,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "c762b996f2843b3e",
         "type": "influxdb out",
-        "z": "f6f2187d.f17ca8",
+        "z": "1ac557f643ad7cb6",
         "influxdb": "4abfd46375ce863c",
         "name": "Influxdb",
         "measurement": "energy_metrics",
@@ -67,74 +84,10 @@
         "wires": []
     },
     {
-        "id": "fe28ca46d0aba7fa",
-        "type": "mqtt out",
-        "z": "f6f2187d.f17ca8",
-        "name": "",
-        "topic": "/energy",
-        "qos": "",
-        "retain": "",
-        "respTopic": "",
-        "contentType": "",
-        "userProps": "",
-        "correl": "",
-        "expiry": "",
-        "broker": "f16e18940dbbe858",
-        "x": 680,
-        "y": 100,
-        "wires": []
-    },
-    {
-        "id": "77afba898a7a8c96",
-        "type": "inject",
-        "z": "f6f2187d.f17ca8",
-        "name": "Inject Simulate Data",
-        "props": [
-            {
-                "p": "payload"
-            },
-            {
-                "p": "topic",
-                "vt": "str"
-            }
-        ],
-        "repeat": "",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "/energy",
-        "payload": "{   \"dID\": \"Machine 1\",   \"timestamp\": 1722929292,   \"V\": 235.2,   \"I\": 12.4,   \"P\": 2850.0,   \"pf\": 0.98,   \"KVA\": 2916.4,   \"Energy\": 14500.5 }",
-        "payloadType": "json",
-        "x": 490,
-        "y": 100,
-        "wires": [
-            [
-                "fe28ca46d0aba7fa"
-            ]
-        ]
-    },
-    {
-        "id": "176a0155bbf6a92b",
-        "type": "debug",
-        "z": "f6f2187d.f17ca8",
-        "name": "debug 1",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 740,
-        "y": 300,
-        "wires": []
-    },
-    {
-        "id": "f16e18940dbbe858",
+        "id": "c0b790216f9d6e49",
         "type": "mqtt-broker",
-        "name": "Energy Meter MQTT",
-        "broker": "mosquitto",
+        "name": "Cloud MQTT",
+        "broker": "training.kaatru.org",
         "port": 1883,
         "clientid": "",
         "autoConnect": true,
@@ -162,22 +115,7 @@
         "sessionExpiry": ""
     },
     {
-        "id": "4abfd46375ce863c",
-        "type": "influxdb",
-        "hostname": "influxdb",
-        "port": 8086,
-        "protocol": "http",
-        "database": "energy_data",
-        "name": "InfluxDB",
-        "usetls": false,
-        "tls": "",
-        "influxdbVersion": "2.0",
-        "url": "http://influxdb:8086",
-        "timeout": 10,
-        "rejectUnauthorized": false
-    },
-    {
-        "id": "6f5c12aa6b8ac06d",
+        "id": "08c59493d714a6c5",
         "type": "global-config",
         "env": [],
         "modules": {

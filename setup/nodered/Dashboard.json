@@ -12,15 +12,15 @@
         "type": "mqtt in",
         "z": "299b1b6e341ab2a4",
         "name": "",
-        "topic": "/energy",
+        "topic": "energy/+",
         "qos": "2",
         "datatype": "auto-detect",
-        "broker": "f16e18940dbbe858",
+        "broker": "c0b790216f9d6e49",
         "nl": false,
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 490,
+        "x": 500,
         "y": 440,
         "wires": [
             [
@@ -81,6 +81,115 @@
                 "44ad63bcbc20917d"
             ]
         ]
+    },
+    {
+        "id": "0636a8651e6c9f8c",
+        "type": "debug",
+        "z": "299b1b6e341ab2a4",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1430,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "44ad63bcbc20917d",
+        "type": "ui-chart",
+        "z": "299b1b6e341ab2a4",
+        "group": "f77bb62f52137428",
+        "name": "Power Trend",
+        "label": "Active Power Over Time",
+        "order": "",
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "payload[0].x",
+        "xAxisPropertyType": "msg",
+        "xAxisType": "time",
+        "xAxisFormat": "HH:mm:ss",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload[0].y",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": "",
+        "stackSeries": false,
+        "pointRadius": "",
+        "showLegend": true,
+        "removeOlder": "5",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "200",
+        "colors": [
+            "#1565c0",
+            "#ea5353",
+            "#5cd65c",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000",
+            "#000000"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 12,
+        "height": 6,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1260,
+        "y": 640,
+        "wires": [
+            [
+                "0636a8651e6c9f8c"
+            ]
+        ]
+    },
+    {
+        "id": "9fb697994385a1bb",
+        "type": "ui-text",
+        "z": "299b1b6e341ab2a4",
+        "group": "8118b0127e35908b",
+        "width": 6,
+        "height": 2,
+        "name": "KVA",
+        "label": "Apparent Power",
+        "format": "{{msg.payload}} KVA",
+        "style": false,
+        "x": 1260,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "1ccaeb4919c9f3fc",
+        "type": "ui-text",
+        "z": "299b1b6e341ab2a4",
+        "group": "8118b0127e35908b",
+        "width": 6,
+        "height": 2,
+        "name": "Energy",
+        "label": "Total Energy",
+        "format": "{{msg.payload}} kWh",
+        "style": false,
+        "x": 1260,
+        "y": 560,
+        "wires": []
     },
     {
         "id": "4e17583af6e40f72",
@@ -223,119 +332,10 @@
         ]
     },
     {
-        "id": "9fb697994385a1bb",
-        "type": "ui-text",
-        "z": "299b1b6e341ab2a4",
-        "group": "8118b0127e35908b",
-        "width": 6,
-        "height": 2,
-        "name": "KVA",
-        "label": "Apparent Power",
-        "format": "{{msg.payload}} KVA",
-        "style": false,
-        "x": 1260,
-        "y": 500,
-        "wires": []
-    },
-    {
-        "id": "1ccaeb4919c9f3fc",
-        "type": "ui-text",
-        "z": "299b1b6e341ab2a4",
-        "group": "8118b0127e35908b",
-        "width": 6,
-        "height": 2,
-        "name": "Energy",
-        "label": "Total Energy",
-        "format": "{{msg.payload}} kWh",
-        "style": false,
-        "x": 1260,
-        "y": 560,
-        "wires": []
-    },
-    {
-        "id": "44ad63bcbc20917d",
-        "type": "ui-chart",
-        "z": "299b1b6e341ab2a4",
-        "group": "f77bb62f52137428",
-        "name": "Power Trend",
-        "label": "Active Power Over Time",
-        "order": "",
-        "chartType": "line",
-        "category": "topic",
-        "categoryType": "msg",
-        "xAxisLabel": "",
-        "xAxisProperty": "payload[0].x",
-        "xAxisPropertyType": "msg",
-        "xAxisType": "time",
-        "xAxisFormat": "HH:mm:ss",
-        "xAxisFormatType": "auto",
-        "xmin": "",
-        "xmax": "",
-        "yAxisLabel": "",
-        "yAxisProperty": "payload[0].y",
-        "yAxisPropertyType": "msg",
-        "ymin": "",
-        "ymax": "",
-        "bins": "",
-        "stackSeries": false,
-        "pointRadius": "",
-        "showLegend": true,
-        "removeOlder": "5",
-        "removeOlderUnit": "60",
-        "removeOlderPoints": "200",
-        "colors": [
-            "#1565c0",
-            "#ea5353",
-            "#5cd65c",
-            "#000000",
-            "#000000",
-            "#000000",
-            "#000000",
-            "#000000",
-            "#000000"
-        ],
-        "textColor": [
-            "#666666"
-        ],
-        "textColorDefault": true,
-        "gridColor": [
-            "#e5e5e5"
-        ],
-        "gridColorDefault": true,
-        "width": 12,
-        "height": 6,
-        "className": "",
-        "interpolation": "linear",
-        "x": 1260,
-        "y": 640,
-        "wires": [
-            [
-                "0636a8651e6c9f8c"
-            ]
-        ]
-    },
-    {
-        "id": "0636a8651e6c9f8c",
-        "type": "debug",
-        "z": "299b1b6e341ab2a4",
-        "name": "debug 3",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 1430,
-        "y": 660,
-        "wires": []
-    },
-    {
-        "id": "f16e18940dbbe858",
+        "id": "c0b790216f9d6e49",
         "type": "mqtt-broker",
-        "name": "Energy Meter MQTT",
-        "broker": "mosquitto",
+        "name": "Cloud MQTT",
+        "broker": "training.kaatru.org",
         "port": 1883,
         "clientid": "",
         "autoConnect": true,
@@ -363,13 +363,13 @@
         "sessionExpiry": ""
     },
     {
-        "id": "4156df09a37aa3c1",
+        "id": "f77bb62f52137428",
         "type": "ui-group",
-        "name": "Live Readings",
+        "name": "Power Trend",
         "page": "a7386b64e1e49c7c",
         "width": "12",
         "height": "1",
-        "order": 1
+        "order": 3
     },
     {
         "id": "8118b0127e35908b",
@@ -381,13 +381,13 @@
         "order": 2
     },
     {
-        "id": "f77bb62f52137428",
+        "id": "4156df09a37aa3c1",
         "type": "ui-group",
-        "name": "Power Trend",
+        "name": "Live Readings",
         "page": "a7386b64e1e49c7c",
         "width": "12",
         "height": "1",
-        "order": 3
+        "order": 1
     },
     {
         "id": "a7386b64e1e49c7c",
@@ -429,7 +429,7 @@
         }
     },
     {
-        "id": "a2716e11fc0b490e",
+        "id": "3c5bd27b212b6097",
         "type": "global-config",
         "env": [],
         "modules": {
